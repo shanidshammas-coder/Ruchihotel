@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>രുചി ഹോട്ടൽ - മെനു</title>
+    <meta name="theme-color" content="#d9534f">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #f4f6f8;
+            color: #222;
+            padding-bottom: 90px;
+        }
+        header {
+            background: linear-gradient(135deg, #c92a2a, #e03131);
+            color: white;
+            text-align: center;
+            padding: 24px 16px;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 20px auto;
+            padding: 0 16px;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+        .menu-card {
+            background: white;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .item-info h3 {
+            font-size: 18px;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+        .item-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: #c92a2a;
+        }
+        .qty-control {
+            display: flex;
+            align-items: center;
+            background: #f1f3f5;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .qty-btn {
+            background: #e9ecef;
+            border: none;
+            width: 36px;
+            height: 36px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            cursor: pointer;
+        }
+        .qty-btn:active {
+            background: #dee2e6;
+        }
+        .qty-val {
+            width: 32px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 12px 16px;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+        .total-box span {
+            display: block;
+            font-size: 12px;
+            color: #666;
+        }
+        .total-box strong {
+            font-size: 20px;
+            color: #1a1a1a;
+        }
+        .order-btn {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+        }
+        .order-btn:disabled {
+            background-color: #adb5bd;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>രുചി ഹോട്ടൽ</h1>
+        <p>Ruchi Hotel • സ്പെഷ്യൽ മെനു</p>
+    </header>
+
+    <div class="container">
+        <div class="section-title">ഇന്നത്തെ വിഭവങ്ങൾ</div>
+        <div id="menu-list"></div>
+    </div>
+
+    <div class="bottom-bar">
+        <div class="total-box">
+            <span>ആകെ തുക (Total)</span>
+            <strong id="total-amount">₹0</strong>
+        </div>
+        <button id="whatsapp-btn" class="order-btn" onclick="orderWhatsApp()" disabled>
+            WhatsApp ഓർഡർ
+        </button>
+    </div>
+
+    <script>
+        // നിങ്ങളുടെ WhatsApp നമ്പർ താഴെ നൽകുക (91 ചേർത്ത് നൽകുക)
+        const WHATSAPP_NUMBER = "919999999999"; 
+
+        const menuItems = [
+            { id: 1, name: "അപ്പം പൊള്ളിച്ചത്", price: 190, qty: 0 },
+            { id: 2, name: "അപ്പം മിക്സ്", price: 130, qty: 0 },
+            { id: 3, name: "ബീഫ്", price: 200, qty: 0 }
+        ];
+
+        function renderMenu() {
+            const list = document.getElementById("menu-list");
+            list.innerHTML = "";
+            let total = 0;
+
+            menuItems.forEach((item, index) => {
+                total += item.price * item.qty;
+                list.innerHTML += `
+                    <div class="menu-card">
+                        <div class="item-info">
+                            <h3>${item.name}</h3>
+                            <div class="item-price">₹${item.price}</div>
+                        </div>
+                        <div class="qty-control">
+                            <button class="qty-btn" onclick="updateQty(${index}, -1)">-</button>
+                            <div class="qty-val">${item.qty}</div>
+                            <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById("total-amount").innerText = "₹" + total;
+            document.getElementById("whatsapp-btn").disabled = (total === 0);
+        }
+
+        function updateQty(index, change) {
+            if (menuItems[index].qty + change >= 0) {
+                menuItems[index].qty += change;
+                renderMenu();
+            }
+        }
+
+        function orderWhatsApp() {
+            let message = "*രുചി ഹോട്ടൽ - പുതിയ ഓർഡർ*%0A------------------------%0A";
+            let total = 0;
+
+            menuItems.forEach(item => {
+                if (item.qty > 0) {
+                    let sub = item.price * item.qty;
+                    total += sub;
+                    message += `• ${item.name} (${item.qty} x ₹${item.price}) = ₹${sub}%0A`;
+                }
+            });
+
+            message += `------------------------%0A*ആകെ തുക: ₹${total}*`;
+            const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
+            window.open(url, "_blank");
+        }
+
+        renderMenu();
+    </script>
+
+</body>
+</html>
